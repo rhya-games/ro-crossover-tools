@@ -106,6 +106,9 @@ set_version 26.3.0.39832; echo no > "$T/affected"
 echo "leftover processes"
 start 'C:\windows\system32\leftover.exe'
 out=$(run -y); check "stops leftover bottle processes" "$([[ $out == *"Stopping leftover"* ]] && echo 0 || echo 1)"
+start 'C:\windows\system32\leftover2.exe'
+out=$(run uninstall fix); check "leaves them running without a yes" "$([[ $out == *"Left them running"* && $out == *"Nothing was changed"* ]] && kill -0 "$SP" 2>/dev/null && echo 0 || echo 1)" "$out"
+stop
 echo stock > "$DLLDIR/wow64win.dll"; run uninstall fix >/dev/null
 
 echo "keyboard settings"

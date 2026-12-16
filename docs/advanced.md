@@ -17,7 +17,7 @@ For people comfortable with Terminal. Players only need the [README](../README.m
   any Ragnarok Online client that uses Gepard Shield 3.0. Ready-made for CrossOver 26.3.0; on
   another version the installer tells you whether you need it and how to build one
   ([details](fix.md#other-crossover-versions-or-other-wine-runtimes)).
-- **Play.** Starts the game after clearing leftover Wine processes that can freeze CrossOver.
+- **Play.** Starts the game after offering to close leftover Wine processes that can freeze CrossOver.
 - **Backup.** Copies your save data (character settings, hotkeys) to a safe place, and does it
   automatically before the extras that change it.
 - **Optional extras.** Window size that fits your screen, Mac keyboard settings, launcher icons in
@@ -55,7 +55,7 @@ same action in `Start Here.command`.
 | command | what it does | menu |
 |---|---|---|
 | `check` | is the fix installed and working? | |
-| `play` | stops leftover Wine processes, then starts the game | `3` |
+| `play` | offers to close leftover Wine processes, then starts the game | `3` |
 | `open` (`open savedata`, `open bottle`) | shows the game folder in Finder | `5` |
 | `backup` (`backup restore`) | copies your save data to `~/Documents/RO Backups`, or puts the newest copy back | `6` |
 | `doctor` | copies a [setup report](troubleshooting.md#asking-for-help-the-doctor-report) to paste when asking for help | `7` |

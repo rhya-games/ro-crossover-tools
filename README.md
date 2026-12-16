@@ -15,7 +15,7 @@ with a ready-built copy; you can [check it or build your own](docs/advanced.md#h
 1. [Download the ZIP](https://github.com/rhya-games/ro-crossover-tools/archive/refs/heads/main.zip)
    and unzip it (Safari does this for you).
 2. Double-click `Start Here.command`. ([macOS blocked it?](docs/troubleshooting.md#macos-says-it-cannot-verify-start-herecommand))
-3. Type `1` and press Return. If it asks to quit CrossOver or to fix `setup.exe`, type `y`.
+3. Type `1` and press Return. If it asks to quit CrossOver, close programs or fix `setup.exe`, type `y`.
 4. Wait for "the fix is installed and working". If it says STOP, read the message.
 
 **About `setup.exe` (uaRO):** fixing it edits that game file. A backup is kept and Uninstall
@@ -25,7 +25,7 @@ puts it back. Check that your server's rules allow this. [What changes](docs/uar
 
 Open CrossOver, start the game and load a map.
 
-**Game won't start after a crash?** Double-click `Start Here.command` and choose `3`.
+**Game won't start after a crash?** Double-click `Start Here.command` and choose `3`. Type `y` if it asks to close programs.
 
 ## Uninstall
 
