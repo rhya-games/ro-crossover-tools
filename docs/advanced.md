@@ -2,6 +2,9 @@
 
 For people comfortable with Terminal. Players only need the [README](../README.md).
 
+> **uaRO:** since the 13 December 2026 patch, uaRO did not start in CrossOver 26.3.0 on the
+> one Mac we checked. This fix does not solve that, and we know of no CrossOver fix yet.
+
 ## What the tools do
 
 - **The Gepard fix.** Cures `Gepard::T Code: 3::110::12`, which appears right after a map loads:

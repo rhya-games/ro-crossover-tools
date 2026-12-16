@@ -5,6 +5,10 @@ description: Diagnose and fix "Gepard::T Code: 3::110::12" (and the same class o
 
 # Gepard / CrossOver raw input WoW64 fix
 
+> **uaRO:** since the 13 December 2026 patch, uaRO did not start in CrossOver 26.3.0 on the
+> one Mac we checked. This fix does not solve that, and we know of no CrossOver fix yet.
+> Tell a uaRO user this before changing anything.
+
 ## What this fixes
 
 `dlls/wow64win/user.c`, `wow64_NtUserGetRawInputDeviceList()` converts `*count`
@@ -281,8 +285,8 @@ Option B: restore the `wow64win.dll` symlink in the overlay, or revert the
   message box. The goal is Wine compatibility; tampering with the protection is
   both out of scope and likely to get the account banned.
 - Do not attach a Windows-level debugger (`winedbg`) to a live protected client
-  — it reacts to that. macOS-level tools (`lsof`, `vmmap`, `sample`) are not
-  visible to it.
+  — it reacts to that. To check what is
+  loaded, use macOS tools that only read (`lsof`, `vmmap`, `sample`).
 - Do not chase PEB/TEB placement, thread priority scales, `NtCreateThreadEx`
   timing, or `ProcessDebugObjectHandle`/`ThreadIsTerminated` contracts. Those
   were investigated at length for this exact symptom and are all irrelevant —

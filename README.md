@@ -5,7 +5,8 @@
 
 For playing Ragnarok Online on a Mac with [CrossOver](https://www.codeweavers.com/crossover).
 They fix the error `Gepard::T Code: 3::110::12`, which appears right after a map loads. The
-fix changes CrossOver, not the game's anti-cheat.
+fix changes CrossOver, not the game's anti-cheat. It does this by replacing one CrossOver file
+with a ready-built copy; you can [check it or build your own](docs/advanced.md#how-to-verify-this).
 
 ## Install
 
@@ -16,6 +17,9 @@ fix changes CrossOver, not the game's anti-cheat.
 2. Double-click `Start Here.command`. ([macOS blocked it?](docs/troubleshooting.md#macos-says-it-cannot-verify-start-herecommand))
 3. Type `1` and press Return. If it asks to quit CrossOver or to fix `setup.exe`, type `y`.
 4. Wait for "the fix is installed and working". If it says STOP, read the message.
+
+**About `setup.exe` (uaRO):** fixing it edits that game file. A backup is kept and Uninstall
+puts it back. Check that your server's rules allow this. [What changes](docs/uaro.md#new-installs-the-opensetup-patch).
 
 ## Play
 
