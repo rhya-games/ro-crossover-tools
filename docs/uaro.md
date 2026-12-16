@@ -51,9 +51,10 @@ software that this repository does not ship (it has no license on GitHub); it is
 when you run the command, after you confirm. Check your server's rules about AI scripts.
 
 1. Reads the repository's releases from the GitHub API and takes the first `.zip` asset
-   (currently `uaRO.AzzyAI.Beta.0.90.zip`, about 40 MB).
-2. Downloads it to a temporary folder, tests the zip, unpacks it and checks that it has
-   `AI/AI.lua` and `AI/USER_AI`.
+   (at the time of writing `uaRO.AzzyAI.v1.0.zip`).
+2. Downloads it to a temporary folder and compares it with the SHA-256 that GitHub lists for
+   the file (it stops if they differ, or if GitHub lists none). Then it tests the zip,
+   unpacks it and checks that it has `AI/AI.lua` and `AI/USER_AI`.
 3. Moves the game's current `AI` folder to `AI-BEFORE-AZZYAI` (a numbered copy if that
    already exists) and puts the new `AI` folder in its place, with a small marker file
    (`AI/.azzyai-release`) recording the version.

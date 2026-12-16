@@ -136,7 +136,11 @@ the folder you downloaded.
    that DLL in `~/ro-verify/fix/SHA256SUMS` with the checksum the build printed.
 4. **Know what is downloaded.** `build-dll.sh` gets the CrossOver source from
    `media.codeweavers.com`, and the optional AzzyAI extra gets the latest release from
-   `github.com/RagnaJDC/AzzyAI-Pre-Renewal`. Neither download is checked against a checksum.
+   `github.com/RagnaJDC/AzzyAI-Pre-Renewal`. The CrossOver source is not checked against a
+   checksum. The AzzyAI zip is compared with the SHA-256 that GitHub lists for it, and is not
+   installed if they differ or if GitHub lists none. That catches a damaged or swapped
+   download, not a release that was harmful when its author uploaded it. A zip you supply
+   yourself with `AZZYAI_ZIP` is not checked.
 5. **Undo it** at any time:
 
        bash install.sh uninstall
