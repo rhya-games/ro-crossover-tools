@@ -32,7 +32,7 @@ For people comfortable with Terminal. Players only need the [README](../README.m
    That assumes the folder is in Downloads. If it is somewhere else, type `cd ` (with a
    space), drag the folder from Finder into the Terminal window, and press Return.
 3. Run the installer, either by itself or **with** the
-   [optional extras](#optional-extras-not-needed-for-the-fix). Pick one:
+   [optional extras](#commands). Pick one:
 
        bash install.sh
 
@@ -41,66 +41,30 @@ For people comfortable with Terminal. Players only need the [README](../README.m
    If CrossOver is open, it asks to quit it; type `y`. On a new uaRO install it also offers to
    fix the game's setup window ([why](uaro.md#new-installs-the-opensetup-patch)); type
    `y`. It ends by checking that the fix works; you want "the fix is installed and
-   working". If it says STOP, read the message.
+   working". If it says STOP, read the message. If you see "permission denied", keep `bash`
+   at the front of the command.
 
-## Start the game from Terminal
+## Commands
 
-    bash install.sh play
+Run these as `bash install.sh <command>` from the downloaded folder. The menu number is the
+same action in `Start Here.command`.
 
-## Uninstall from Terminal
+| command | what it does | menu |
+|---|---|---|
+| `check` | is the fix installed and working? | |
+| `play` | stops leftover Wine processes, then starts the game | `3` |
+| `open` (`open savedata`, `open bottle`) | shows the game folder in Finder | `5` |
+| `backup` (`backup restore`) | copies your save data to `~/Documents/RO Backups`, or puts the newest copy back | `6` |
+| `doctor` | copies a [setup report](troubleshooting.md#asking-for-help-the-doctor-report) to paste when asking for help | `7` |
+| `uninstall` (`uninstall fix`) | puts everything back as it was, or removes only the Wine fix | `8` |
+| `setup` | uaRO: patches [`setup.exe`](uaro.md#new-installs-the-opensetup-patch) | |
+| `extras` (`extras undo`) | adds or removes every extra below; `extras` also installs the fix | `2` |
+| `window` (`window undo`) | [fits the game window](extras.md#optional-fitting-the-game-window-how-it-works) to your screen; quit the game first | `4` |
+| `keys on` (`keys off`) | [Mac keyboard settings](extras.md#optional-mac-keyboard-settings-how-it-works) | `4` |
+| `launchers` (`launchers remove`) | [CrossOver launcher icons](extras.md#optional-crossover-launcher-icons-how-it-works) | `4` |
+| `azzyai` (`azzyai undo`) | uaRO: [AzzyAI](uaro.md#optional-azzyai-how-it-works) | `4` |
 
-Open Terminal, go to the folder as in "Install with Terminal", and run:
-
-    bash install.sh uninstall
-
-This puts everything back as it was: the Wine fix, and anything the extras changed (window size,
-keyboard settings, AzzyAI, launcher icons, the setup.exe fix). It asks first, and it asks before
-quitting CrossOver if it is open. Your save-data backups are kept. To remove only the Wine fix, run
-`bash install.sh uninstall fix`.
-
-## Optional extras (not needed for the fix)
-
-You can skip these. To install the fix and add them all at once, run `bash install.sh extras`
-(double-click menu item 2). Running it again later adds them to an existing install. Remove
-them with `bash install.sh extras undo`; the fix stays installed. Each one separately is
-under menu item 4.
-
-| extra | command | for | details |
-|---|---|---|---|
-| Fit the game window to your screen (quit the game first) | `bash install.sh window` (`window undo` to revert) | any game | [how it works](extras.md#optional-fitting-the-game-window-how-it-works) |
-| Mac keyboard settings: Option works as Alt, Command stays Command | `bash install.sh keys on` (`keys off` to revert) | any game | [how it works](extras.md#optional-mac-keyboard-settings-how-it-works) |
-| CrossOver launcher icons for the game, the patcher, setup and AzzyAI settings | `bash install.sh launchers` (`launchers remove` to revert) | any game | [how it works](extras.md#optional-crossover-launcher-icons-how-it-works) |
-| AzzyAI, the latest build (third-party; asks before downloading; keeps your original AI folder) | `bash install.sh azzyai` (`azzyai undo` to revert) | uaRO only | [how it works](uaro.md#optional-azzyai-how-it-works) |
-
-**Known limitation (not fixed):** Cmd+Tab does not work with full screen: tabbing back gives a
-black screen. Use windowed mode. ([Details](extras.md#known-failure-cmdtab-in-full-screen))
-
-"For uaRO only" extras come from the uaRO profile. To use the tools with another server, see
-[docs/uaro.md](uaro.md#using-the-tools-with-another-server).
-
-## If something goes wrong
-
-- **"permission denied" when running `install.sh`:** use `bash install.sh` (with
-  `bash` at the front), exactly as written above.
-- **"No permission to change files inside CrossOver.app":** open System Settings,
-  Privacy & Security, App Management, turn on Terminal, then quit and reopen Terminal.
-- **"The program setup.exe has encountered a serious problem" (uaRO):** run
-  `bash install.sh setup`. It patches the `setup.exe` inside your bottle (the installer offers
-  this too); patching a different copy does nothing.
-- **CrossOver freezes or will not open after you force-quit it:** run `bash install.sh play`, or
-  `bash install.sh`. Both stop leftover processes automatically.
-- **The game still shows the 3::110 error:** run `bash install.sh check`. If it says
-  the fix is working, make sure you started the game after installing, with CrossOver
-  closed and reopened.
-
-- **You cannot find the game folder in Finder:** it is inside the hidden `~/Library` folder. Run
-  `bash install.sh open` (menu item 5) to open it. Add `savedata` or `bottle` to open those instead.
-- **You want a safety copy of your settings:** run `bash install.sh backup` (menu item 6). It copies
-  your save data to `~/Documents/RO Backups`; `backup restore` puts the newest one back.
-- **You need help:** run `bash install.sh doctor` (menu item 7). It prints and copies a short summary
-  of your setup, with your user name removed, to paste where you ask.
-
-More: [docs/troubleshooting.md](troubleshooting.md).
+To use the tools with another server, see [uaRO](uaro.md#using-the-tools-with-another-server).
 
 ## After a CrossOver update
 
@@ -145,11 +109,28 @@ the folder you downloaded.
 
        bash install.sh uninstall
 
+## What each file is
+
+| path | what it is |
+|---|---|
+| `install.sh` | the command behind everything above; `-y` answers yes to its questions |
+| `Start Here.command` | double-click menu that runs `install.sh` |
+| `lib/` | the shell code behind `install.sh`: `core.sh` (helpers), `fix.sh`, `extras.sh`, `game.sh`, `uaro.sh`, `backup.sh`, `doctor.sh` |
+| `profiles/uaro/` | uaRO settings (`profile.conf`) and its `setup.exe` patcher |
+| `fix/` | the Wine fix: ready-made DLLs, `SHA256SUMS`, `build-dll.sh`, the source patch, the bug probe, and `SKILL.md` for AI assistants |
+| `tests/smoke.sh` | tests against a fake CrossOver (`bash tests/smoke.sh`) |
+| `docs/` | these pages |
+| `LICENSE` | MIT license for the scripts and documents (not the Wine DLL or patch) |
+| `NOTICE` | license and build information for the shipped Wine DLL; third-party notes |
+
+The ready-made DLL matches **CrossOver 26.3.0 only**. Nothing here changes or bypasses the
+anti-cheat; the fix is on the Wine side.
+
 ## More
 
 - [docs/fix.md](fix.md): the technical cause, affected versions, checks, building for other versions
 - [docs/extras.md](extras.md): how the window, keyboard and launcher extras work
 - [docs/uaro.md](uaro.md): uaRO-specific extras and using another server
-- [docs/files.md](files.md): what each file is, checksums
+- [docs/troubleshooting.md](troubleshooting.md): common problems and keyboard tips
 - [LICENSE](../LICENSE): MIT, for the scripts and documents
 - [NOTICE](../NOTICE): license and build information for the shipped Wine file

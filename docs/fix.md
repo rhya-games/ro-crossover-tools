@@ -42,8 +42,7 @@ One line, in `wow64_NtUserGetRawInputDeviceList()`:
 ```
 
 Rebuild `wow64win.dll` and drop it next to the runtime's `ntdll.so`. See
-[`fix/SKILL.md`](../fix/SKILL.md) for the full procedure, or [`fix/SHARE-PROMPT.md`](../fix/SHARE-PROMPT.md) to hand the whole job to
-Claude.
+[`fix/SKILL.md`](../fix/SKILL.md) for the full procedure.
 
 ## Checking the fix (optional)
 
@@ -104,8 +103,7 @@ since the macOS one is too old. To add a version for everyone, commit the new fi
 `fix/SHA256SUMS` line.
 
 For Sikarugir / Whisky / plain Wine, rebuild `wow64win.dll` from the matching sources and put it
-next to that runtime's `ntdll.so`; the full procedure is in `fix/SKILL.md`, or hand `fix/SHARE-PROMPT.md`
-to Claude.
+next to that runtime's `ntdll.so`; the full procedure is in `fix/SKILL.md`.
 
 ## Doing it by hand (what install.sh does)
 
