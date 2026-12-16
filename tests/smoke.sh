@@ -51,9 +51,30 @@ SHIM="$T/shim"; mkdir -p "$SHIM"
 printf '#!/bin/bash\nexit 1\n' > "$SHIM/pgrep"; chmod +x "$SHIM/pgrep"
 printf '#!/bin/bash\necho "$*" >> "%s/open.log"\n' "$T" > "$SHIM/open"; chmod +x "$SHIM/open"
 
+# `ps` shows the scripts only the stand-in processes started below. They stop whatever `ps`
+# reports as a leftover, so without this a test run would close a real game.
+MINE="$T/mine"; : > "$MINE"
+cat > "$SHIM/ps" <<EOF
+#!/bin/bash
+[ "\$1" = -axo ] || { echo "test ps: unsupported arguments: \$*" >&2; exit 1; }
+pids=\$(paste -sd, "$MINE")
+[ -n "\$pids" ] || exit 0
+exec /bin/ps -ww -p "\$pids" -o "\$2"
+EOF
+chmod +x "$SHIM/ps"
+
 # stand-in processes: start NAME -> pid in $SP; stop kills it
-start() { ( exec -a "$1" sleep 40 ) & SP=$!; disown "$SP" 2>/dev/null; sleep 1; }
+start() { ( exec -a "$1" sleep 40 ) & SP=$!; disown "$SP" 2>/dev/null; echo "$SP" >> "$MINE"; sleep 1; }
 stop() { kill "$SP" 2>/dev/null; wait "$SP" 2>/dev/null; }
+
+# Safety check before any script runs: a Windows-looking process the tests did not register
+# must stay invisible to them. Stop here if it does not.
+( exec -a 'C:\bystander.exe' sleep 300 ) & BYSTANDER=$!; disown "$BYSTANDER" 2>/dev/null
+trap 'kill $BYSTANDER 2>/dev/null; rm -rf "$T"; kill $(jobs -p) 2>/dev/null' EXIT
+sleep 1
+if PATH="$SHIM:$PATH" ps -axo pid=,command= | grep -q bystander; then
+    echo "STOP: the tests can see processes they did not start." >&2; exit 1
+fi
 
 # ---- fake home with a game folder ---------------------------------------------------------
 H="$T/home"
@@ -157,6 +178,9 @@ mkdir -p "$T/gfx"; printf '[EnvironmentVariables]\n"CX_GRAPHICS_BACKEND" = "dxvk
 fn=$(sed -n '/^check_graphics() {/,/^}/p' "$ROOT"/install.sh "$ROOT"/lib/*.sh 2>/dev/null)
 out=$( eval "$fn"; check_graphics "$T/gfx" ); check "detects a DXVK setting" "$([[ $out == *"NOTE"* ]] && echo 0 || echo 1)"
 rm "$T/gfx/cxbottle.conf"; out=$( eval "$fn"; check_graphics "$T/gfx" ); check "quiet when settings are default" "$([ -z "$out" ] && echo 0 || echo 1)"
+
+echo "safety"
+check "leaves processes it did not start alone" "$(kill -0 "$BYSTANDER" 2>/dev/null && echo 0 || echo 1)"
 
 echo
 echo "passed: $PASS   failed: $FAIL"
