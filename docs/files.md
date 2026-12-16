@@ -11,6 +11,7 @@ Back to the [README](../README.md).
 | `fix/` | the Wine fix: ready-made DLLs, `SHA256SUMS`, `build-dll.sh`, the source patch, the bug probe, and the AI-facing `SKILL.md` and `SHARE-PROMPT.md` |
 | `tests/smoke.sh` | smoke tests against a fake CrossOver (`bash tests/smoke.sh`) |
 | `docs/` | these pages |
+| `LICENSE` | MIT license for the scripts and documents (not the Wine DLL or patch) |
 | `NOTICE` | license and build information for the shipped Wine DLL; third-party notes |
 
 ## Checksums
@@ -19,7 +20,7 @@ Back to the [README](../README.md).
     5e829ee8b1338fa208c55d080ce6e0bbb827322e7b9883446c611708c180cae5  rawinput_overflow_probe.exe
 
 Verify with `shasum -a 256 <file>`. `install.sh` checks the DLL itself before copying.
-Build and license information is in [NOTICE](NOTICE).
+Build and license information is in [NOTICE](../NOTICE).
 
 ## Notes
 
