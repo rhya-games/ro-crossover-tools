@@ -42,7 +42,7 @@ stale_pids() {
     ps -axo pid=,command= | awk '$2 ~ /^C:[\\]/ {print $1}'
 }
 
-# Make sure CrossOver is closed (asks first) and that no leftover processes remain (always cleared).
+# Make sure CrossOver is closed and that no leftover processes remain. Asks before either one.
 ensure_crossover_closed() {
     if crossover_running; then
         if ask "CrossOver is open. Quit it now? (save anything you need first)"; then
@@ -56,16 +56,22 @@ or use Apple menu > Force Quit, then run this again."
         fi
     fi
 
-    kill_leftovers
+    kill_leftovers || die "Nothing was changed. Close those programs, then run this again."
 }
 
 # Anything still running from a bottle once CrossOver is closed is a leftover that can make the
-# next launch hang. Always stop it (no question asked).
+# next launch hang. Lists it and asks before stopping it; returns 1 if the answer is not yes.
 kill_leftovers() {
     local pids
     pids=$(stale_pids | tr '\n' ' ')
     if [ -n "${pids// /}" ]; then
-        echo "Stopping leftover Windows processes from CrossOver (PIDs: $pids)..."
+        echo "Windows programs are still running:"
+        ps -axo pid=,command= | awk '$2 ~ /^C:[\\]/ {print "  " $0}'
+        if ! ask "Close them now? Unsaved work in them is lost."; then
+            echo "Left them running."
+            return 1
+        fi
+        echo "Stopping leftover Windows processes (PIDs: $pids)..."
         # shellcheck disable=SC2086
         kill $pids 2>/dev/null
         sleep 2

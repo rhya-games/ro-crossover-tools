@@ -51,9 +51,30 @@ SHIM="$T/shim"; mkdir -p "$SHIM"
 printf '#!/bin/bash\nexit 1\n' > "$SHIM/pgrep"; chmod +x "$SHIM/pgrep"
 printf '#!/bin/bash\necho "$*" >> "%s/open.log"\n' "$T" > "$SHIM/open"; chmod +x "$SHIM/open"
 
+# `ps` shows the scripts only the stand-in processes started below. They stop whatever `ps`
+# reports as a leftover, so without this a test run would close a real game.
+MINE="$T/mine"; : > "$MINE"
+cat > "$SHIM/ps" <<EOF
+#!/bin/bash
+[ "\$1" = -axo ] || { echo "test ps: unsupported arguments: \$*" >&2; exit 1; }
+pids=\$(paste -sd, "$MINE")
+[ -n "\$pids" ] || exit 0
+exec /bin/ps -ww -p "\$pids" -o "\$2"
+EOF
+chmod +x "$SHIM/ps"
+
 # stand-in processes: start NAME -> pid in $SP; stop kills it
-start() { ( exec -a "$1" sleep 40 ) & SP=$!; disown "$SP" 2>/dev/null; sleep 1; }
+start() { ( exec -a "$1" sleep 40 ) & SP=$!; disown "$SP" 2>/dev/null; echo "$SP" >> "$MINE"; sleep 1; }
 stop() { kill "$SP" 2>/dev/null; wait "$SP" 2>/dev/null; }
+
+# Safety check before any script runs: a Windows-looking process the tests did not register
+# must stay invisible to them. Stop here if it does not.
+( exec -a 'C:\bystander.exe' sleep 300 ) & BYSTANDER=$!; disown "$BYSTANDER" 2>/dev/null
+trap 'kill $BYSTANDER 2>/dev/null; rm -rf "$T"; kill $(jobs -p) 2>/dev/null' EXIT
+sleep 1
+if PATH="$SHIM:$PATH" ps -axo pid=,command= | grep -q bystander; then
+    echo "STOP: the tests can see processes they did not start." >&2; exit 1
+fi
 
 # ---- fake home with a game folder ---------------------------------------------------------
 H="$T/home"
@@ -85,6 +106,9 @@ set_version 26.3.0.39832; echo no > "$T/affected"
 echo "leftover processes"
 start 'C:\windows\system32\leftover.exe'
 out=$(run -y); check "stops leftover bottle processes" "$([[ $out == *"Stopping leftover"* ]] && echo 0 || echo 1)"
+start 'C:\windows\system32\leftover2.exe'
+out=$(run uninstall fix); check "leaves them running without a yes" "$([[ $out == *"Left them running"* && $out == *"Nothing was changed"* ]] && kill -0 "$SP" 2>/dev/null && echo 0 || echo 1)" "$out"
+stop
 echo stock > "$DLLDIR/wow64win.dll"; run uninstall fix >/dev/null
 
 echo "keyboard settings"
@@ -106,6 +130,40 @@ out=$(run -y azzyai); check "azzyai installs from a local zip" "$([ -f "$GAME/AI
 check "original AI folder kept" "$([ -d "$GAME/AI-BEFORE-AZZYAI" ] && echo 0 || echo 1)"
 check "/hoai and /merai switched on" "$([ "$(grep -c '= 1' "$GAME/savedata/OptionInfo.lua")" -ge 2 ] && echo 0 || echo 1)"
 out=$(run azzyai undo); check "azzyai undo restores the original" "$([ "$(cat "$GAME/AI/AI.lua")" = orig ] && echo 0 || echo 1)" "$out"
+
+echo "AzzyAI download check"
+# a stand-in curl that serves a made-up GitHub release, so this path runs without the network
+GH="$T/ghshim"; mkdir -p "$GH"
+cat > "$GH/curl" <<EOF
+#!/bin/bash
+out=""; url=""
+while [ \$# -gt 0 ]; do
+    case "\$1" in -o) out="\$2"; shift ;; https://*) url="\$1" ;; esac
+    shift
+done
+case "\$url" in
+    https://api.github.com/*) cat "$T/release.json" ;;
+    https://example.invalid/azzy.zip) cp "$T/azzy.zip" "\$out" ;;
+    *) echo "test curl: unexpected URL \$url" >&2; exit 1 ;;
+esac
+EOF
+chmod +x "$GH/curl"
+release() { # the digest as JSON, or "none" to leave the field out
+    local d=", \"digest\": $1"; [ "$1" = none ] && d=""
+    printf '[{"published_at": "2026-01-01T00:00:00Z", "assets": [{"name": "azzy.zip", "browser_download_url": "https://example.invalid/azzy.zip"%s}]}]' "$d" > "$T/release.json"
+}
+run_gh() { ( cd "$ROOT" && CX_APP="$APP" HOME="$H" PATH="$GH:$SHIM:$PATH" AZZYAI_ZIP="" bash install.sh -y azzyai </dev/null 2>&1 ); }
+untouched() { [ ! -f "$GAME/AI/.azzyai-release" ] && [ "$(cat "$GAME/AI/AI.lua")" = orig ]; }
+
+release "\"sha256:$(printf '%064d' 0)\""
+out=$(run_gh); check "azzyai stops on a checksum mismatch" "$([[ $out == *"does not match the checksum"* ]] && untouched && echo 0 || echo 1)" "$out"
+for d in none null '"sha512:abc"'; do
+    release "$d"
+    out=$(run_gh); check "azzyai stops when the SHA-256 is $d" "$([[ $out == *"lists no SHA-256 checksum"* && $out != *"Downloading"* ]] && untouched && echo 0 || echo 1)" "$out"
+done
+release "\"sha256:$(shasum -a 256 "$T/azzy.zip" | cut -d' ' -f1)\""
+out=$(run_gh); check "azzyai installs a download that matches" "$([[ $out == *"AzzyAI installed"* && -f "$GAME/AI/.azzyai-release" ]] && echo 0 || echo 1)" "$out"
+run azzyai undo >/dev/null
 
 echo "play"
 out=$(PLAY_DRY_RUN=1 run play); check "play dry run works" "$([[ $out == *"dry run"* || $out == *"Starting"* ]] && echo 0 || echo 1)" "$out"
@@ -157,6 +215,9 @@ mkdir -p "$T/gfx"; printf '[EnvironmentVariables]\n"CX_GRAPHICS_BACKEND" = "dxvk
 fn=$(sed -n '/^check_graphics() {/,/^}/p' "$ROOT"/install.sh "$ROOT"/lib/*.sh 2>/dev/null)
 out=$( eval "$fn"; check_graphics "$T/gfx" ); check "detects a DXVK setting" "$([[ $out == *"NOTE"* ]] && echo 0 || echo 1)"
 rm "$T/gfx/cxbottle.conf"; out=$( eval "$fn"; check_graphics "$T/gfx" ); check "quiet when settings are default" "$([ -z "$out" ] && echo 0 || echo 1)"
+
+echo "safety"
+check "leaves processes it did not start alone" "$(kill -0 "$BYSTANDER" 2>/dev/null && echo 0 || echo 1)"
 
 echo
 echo "passed: $PASS   failed: $FAIL"

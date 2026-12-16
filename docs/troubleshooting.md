@@ -28,7 +28,7 @@ scripts like this one the first time. To allow it:
 2. Scroll down to the message about `Start Here.command` and click **Open Anyway**.
 3. Double-click the file again and confirm (it may ask for your password or Touch ID).
 
-If it is still blocked, use the Terminal steps in the README: running `bash install.sh`
+If it is still blocked, use the Terminal steps in [Advanced use](advanced.md#install-with-terminal): running `bash install.sh`
 from Terminal is not affected. This path was not tested on a real quarantined download, and
 the exact wording on screen varies by macOS version.
 

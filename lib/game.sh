@@ -17,7 +17,7 @@ do_play() {
             local p; p=$(stale_pids | tr '\n' ' ')
             [ -n "${p// /}" ] && echo "(dry run) would stop leftover processes: $p"
         else
-            kill_leftovers
+            kill_leftovers || echo "Starting the game anyway."
         fi
     fi
 

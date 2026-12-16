@@ -28,7 +28,10 @@ from the matching CrossOver sources, with fix/build-dll.sh; checksums are in fix
 This project is not affiliated with, endorsed by, or supported by the Wine
 project, CodeWeavers, or Gravity. "Wine" and "CrossOver" are used only to
 describe compatibility. The scripts and documents in this repository are separate
-from the Wine file above and are not covered by that license.
+from the Wine file above and are not covered by that license. They are under the
+MIT license (see LICENSE). The MIT license does not cover the Wine DLLs in fix/
+or fix/wow64win-rawinput-devicelist.patch, which changes Wine source: both are
+under the Wine license (LGPL 2.1 or later).
 
 fix/rawinput_overflow_probe.exe
 ---------------------------

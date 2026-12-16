@@ -23,8 +23,7 @@
 #   bash install.sh launchers    add CrossOver launcher icons (game, setup, AzzyAI config)
 #   bash install.sh launchers remove  remove them (and restore the patcher shortcut name)
 #
-# Add -y to answer "yes" to the questions (quit CrossOver, fix setup.exe). Leftover processes
-# are always stopped, without asking.
+# Add -y to answer "yes" to the questions (quit CrossOver, close leftover programs, fix setup.exe).
 # Everything except "uninstall" first checks that the game is installed in a CrossOver
 # bottle; --skip-game-check turns that check off.
 #

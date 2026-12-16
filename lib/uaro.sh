@@ -98,7 +98,7 @@ do_azzyai() {
     fi
 
     command -v curl >/dev/null && command -v python3 >/dev/null || die "curl and python3 are needed."
-    local name url published
+    local name url published digest=""
     if [ -n "${AZZYAI_ZIP:-}" ]; then   # offline/testing: use a local zip instead of GitHub
         name=$(basename "$AZZYAI_ZIP"); url=""; published="local"
     else
@@ -109,10 +109,10 @@ import json, sys
 for r in json.load(sys.stdin):
     for a in r.get("assets", []):
         if a["name"].lower().endswith(".zip"):
-            print("\t".join([a["name"], a["browser_download_url"], r.get("published_at", "")]))
+            print("\t".join([a["name"], a["browser_download_url"], r.get("published_at", ""), a.get("digest") or ""]))
             sys.exit(0)
 sys.exit(1)') || die "Could not find the latest AzzyAI release on GitHub (are you online?)."
-        IFS=$'\t' read -r name url published <<EOF2
+        IFS=$'\t' read -r name url published digest <<EOF2
 $info
 EOF2
     fi
@@ -121,6 +121,13 @@ EOF2
         echo "AzzyAI is already up to date ($name)."
         azzy_set_ai_switches "$game" 1 && echo "/hoai and /merai are switched on in the game's settings."
         return 0
+    fi
+
+    # A download is only installed if it matches the SHA-256 that GitHub lists for it, so no
+    # listed checksum means no install. A local AZZYAI_ZIP is the user's own file: not checked.
+    if [ -z "${AZZYAI_ZIP:-}" ]; then
+        [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]] || die "GitHub lists no SHA-256 checksum for $name, so the download cannot be checked. AzzyAI was not installed."
+        command -v shasum >/dev/null || die "shasum is needed to check the download."
     fi
 
     echo "Latest AzzyAI: $name (github.com/$AZZY_REPO)"
@@ -136,6 +143,11 @@ EOF2
     else
         echo "Downloading (about 40 MB)..."
         curl -fL --progress-bar -o "$zip" "$url" || die "The download failed."
+        local sum; sum=$(shasum -a 256 "$zip" | cut -d' ' -f1)
+        if [ "sha256:$sum" != "$digest" ]; then
+            rm -rf "$tmp"
+            die "The download does not match the checksum GitHub lists for it (damaged or changed file). AzzyAI was not installed. Try again later."
+        fi
     fi
     unzip -tq "$zip" >/dev/null 2>&1 || die "The download is not a valid zip file."
     ditto -xk "$zip" "$tmp/x" || die "Could not unpack the download."
